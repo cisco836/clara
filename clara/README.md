@@ -78,6 +78,34 @@ Open:
 - Backend health: http://localhost:4000/health
 - Frontend: http://localhost:3000/dashboard
 
+## OpenAI Setup
+
+Clara's first AI-backed agent is the Jobs Agent. It uses the official OpenAI SDK and structured JSON outputs.
+
+Add your API key to `backend/.env`:
+
+```bash
+OPENAI_API_KEY=your_api_key_here
+OPENAI_MODEL=gpt-4o-mini
+```
+
+The backend API still starts when `OPENAI_API_KEY` is empty. Jobs Agent runs fall back to rule-based scoring and record the reason in `AgentRun.metrics`.
+
+## How Clara AI Agents Work
+
+- Jobs Agent reads job details, user skills, Clara memory, and recent application context.
+- Jobs Agent returns validated structured JSON only.
+- Clara Supervisor policy normalizes every recommended action before it is stored.
+- High-risk external actions cannot execute without approval.
+- The AI never writes directly to the database. Workers and services validate AI output with zod, enforce Clara policy, and then write controlled records.
+
+Current policy foundation:
+
+- `send_email`, `apply_to_job`, and `message_recruiter` are high risk and always require approval.
+- `create_application` is medium risk and requires approval.
+- `notify_user` is low risk and does not require approval.
+- `update_application_status` is low risk unless the status is `offer`, `accepted`, or `withdrawn`.
+
 ## API Endpoints
 
 - `GET /health`
@@ -88,8 +116,43 @@ Open:
 - `GET /api/notifications`
 - `GET /api/agent-actions`
 - `POST /api/jobs/manual`
+- `POST /api/jobs/:id/analyze`
 - `POST /api/agent-actions/:id/approve`
 - `POST /api/agent-actions/:id/reject`
+
+## Manual AI Test Flow
+
+1. Create a manual job:
+
+```bash
+curl -X POST http://localhost:4000/api/jobs/manual \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Backend Engineer - Payments\",\"companyName\":\"Example Fintech\",\"location\":\"Remote\",\"workplaceType\":\"remote\",\"employmentType\":\"full-time\",\"description\":\"Build payment APIs and ISO8583 integrations using Node.js and C++.\",\"requirements\":\"Node.js, C++, Redis, TCP/IP, payment systems\",\"responsibilities\":\"Design APIs, debug transaction flows, support integrations\",\"skills\":[\"Node.js\",\"C++\",\"Redis\",\"ISO8583\",\"Payment Switching\"]}"
+```
+
+2. Analyze the job:
+
+```bash
+curl -X POST http://localhost:4000/api/jobs/JOB_ID/analyze
+```
+
+3. Check the fit score and AI payload:
+
+```bash
+curl http://localhost:4000/api/jobs
+```
+
+4. Check notifications:
+
+```bash
+curl http://localhost:4000/api/notifications
+```
+
+5. Check pending Clara actions:
+
+```bash
+curl http://localhost:4000/api/agent-actions
+```
 
 ## Gmail Integration
 

@@ -5,26 +5,42 @@ let emailProcessQueue: Queue | undefined;
 let jobScoreQueue: Queue | undefined;
 let claraSupervisorQueue: Queue | undefined;
 
-export function getEmailProcessQueue() {
-  emailProcessQueue ??= new Queue("email-process", {
+function createQueue(name: string) {
+  const queue = new Queue(name, {
     connection: redisConnectionOptions
   });
+
+  queue.on("error", (error) => {
+    console.warn(`Redis queue "${name}" is unavailable.`, error.message);
+  });
+
+  return queue;
+}
+
+export function getEmailProcessQueue() {
+  emailProcessQueue ??= createQueue("email-process");
 
   return emailProcessQueue;
 }
 
 export function getJobScoreQueue() {
-  jobScoreQueue ??= new Queue("job-score", {
-    connection: redisConnectionOptions
-  });
+  jobScoreQueue ??= createQueue("job-score");
 
   return jobScoreQueue;
 }
 
+export async function closeJobScoreQueue() {
+  if (!jobScoreQueue) {
+    return;
+  }
+
+  const queue = jobScoreQueue;
+  jobScoreQueue = undefined;
+  await queue.close();
+}
+
 export function getClaraSupervisorQueue() {
-  claraSupervisorQueue ??= new Queue("clara-supervisor", {
-    connection: redisConnectionOptions
-  });
+  claraSupervisorQueue ??= createQueue("clara-supervisor");
 
   return claraSupervisorQueue;
 }

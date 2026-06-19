@@ -1,0 +1,112 @@
+# Clara TODO
+
+## Done
+
+- Created the initial `clara/` monorepo structure.
+- Added backend with Node.js, TypeScript, Express, dotenv, Prisma, PostgreSQL, Redis, and BullMQ.
+- Added Prisma schema for the core Clara entities:
+  - User
+  - ConnectedAccount
+  - Company
+  - Recruiter
+  - Email
+  - Job
+  - JobSkill
+  - UserSkill
+  - Resume
+  - CoverLetter
+  - Application
+  - ApplicationEvent
+  - AgentAction
+  - Notification
+  - ClaraMemory
+  - AgentRun
+- Added seed data for Furqan Tariq, user skills, Clara memory, and approval rules.
+- Added initial backend REST APIs:
+  - `GET /health`
+  - `GET /api/users`
+  - `GET /api/emails`
+  - `GET /api/jobs`
+  - `GET /api/applications`
+  - `GET /api/notifications`
+  - `GET /api/agent-actions`
+  - `POST /api/jobs/manual`
+  - `POST /api/agent-actions/:id/approve`
+  - `POST /api/agent-actions/:id/reject`
+- Added placeholder BullMQ workers:
+  - email processing worker
+  - job scoring worker
+  - Clara supervisor worker
+- Added Docker Compose for PostgreSQL and Redis.
+- Added frontend with Next.js and TypeScript.
+- Added frontend pages:
+  - `/dashboard`
+  - `/emails`
+  - `/jobs`
+  - `/applications`
+  - `/actions`
+  - `/notifications`
+- Fixed backend startup so Redis is not required during API boot.
+- Changed Redis host config from `localhost` to `127.0.0.1`.
+- Verified backend typecheck and build.
+- Verified frontend dashboard returns HTTP 200 when Next.js is running.
+- Created the first local git commit:
+  - `d265daf Initial Clara platform scaffold`
+- Added official OpenAI SDK support in the backend workspace.
+- Added OpenAI environment variables:
+  - `OPENAI_API_KEY`
+  - `OPENAI_MODEL`
+- Added shared LLM client for structured JSON responses.
+- Added shared agent types and zod schemas.
+- Added Jobs Agent prompts and implementation.
+- Added Clara Supervisor policy foundation for action risk and approval enforcement.
+- Added AI-backed job analysis service owned by backend workers/services.
+- Updated job scoring worker to call the Jobs Agent with fallback scoring.
+- Added `POST /api/jobs/:id/analyze` test/dev endpoint.
+- Added Prisma fields and enum values for AI job analysis and Clara actions.
+- Added migration:
+  - `20260618234216_add_ai_jobs_agent`
+- Verified backend typecheck and build after AI integration.
+- Smoke-tested no-API-key fallback job analysis.
+
+## Needs To Be Done
+
+- Publish the local repository to GitHub under `cisco836`.
+- Decide whether the repository should be named `clara`, `clara-ai`, or another name.
+- Install or configure GitHub CLI, or manually create the GitHub repo and push:
+  - `git remote add origin https://github.com/cisco836/clara.git`
+  - `git branch -M main`
+  - `git push -u origin main`
+- Confirm Redis port mapping in Docker Desktop if workers cannot connect.
+- Add error-handling middleware to the Express app.
+- Add request logging for backend development.
+- Add a real form in the frontend for `POST /api/jobs/manual`.
+- Add frontend UI to trigger `POST /api/jobs/:id/analyze`.
+- Display `fitSummary`, matched skills, missing skills, and concerns on the Jobs page.
+- Add application creation and status update APIs.
+- Add notification read/unread APIs.
+- Add agent action execution flow after approval.
+- Add stronger validation and error responses for all write APIs.
+- Add backend tests for route handlers and services.
+- Add frontend loading and error states.
+- Add shared TypeScript types or an API client package.
+- Implement Gmail OAuth.
+- Implement Gmail sync for messages and threads.
+- Store Gmail tokens securely.
+- Add email classification logic for:
+  - job rejections
+  - interview invites
+  - assessments
+  - recruiter follow-ups
+  - application confirmations
+- Add automatic application event creation from classified emails.
+- Add job extraction from manual job URLs.
+- Improve LLM job fit scoring with richer Clara memory and application history.
+- Add Resume Agent foundations for tailored bullets, cover letters, and recruiter messages.
+- Enforce the approval rule in code before any high-risk action:
+  - sending emails
+  - messaging recruiters
+  - applying to jobs
+- Add audit trail for approved, rejected, and executed actions.
+- Add authentication before using Clara with real personal data.
+- Review whether `.env` files are ignored correctly before pushing to GitHub.

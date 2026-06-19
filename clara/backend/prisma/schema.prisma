@@ -49,7 +49,11 @@ enum AgentActionType {
   MESSAGE_RECRUITER
   APPLY_TO_JOB
   UPDATE_STATUS
+  UPDATE_APPLICATION_STATUS
   GENERATE_DOCUMENT
+  GENERATE_RESUME
+  CREATE_APPLICATION
+  NOTIFY_USER
 }
 
 enum AgentActionStatus {
@@ -70,6 +74,7 @@ enum NotificationType {
 enum AgentRunStatus {
   QUEUED
   RUNNING
+  COMPLETED
   SUCCEEDED
   FAILED
 }
@@ -176,11 +181,15 @@ model Job {
   title           String
   url             String?
   location        String?
+  workplaceType   String?
   source          JobSource     @default(MANUAL_URL)
   description     String?
+  requirements    String?
+  responsibilities String?
   employmentType  String?
   seniority       String?
   fitScore        Int?
+  fitSummary      String?
   scoreReason     String?
   aiPayload       Json?
   metadata        Json?

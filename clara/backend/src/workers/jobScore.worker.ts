@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
-import { prisma } from "../lib/prisma";
 import { redisConnectionOptions } from "../lib/redis";
+import { analyzeJob } from "../modules/jobs/jobs.analysisService";
 
 export const jobScoreWorker = new Worker(
   "job-score",
@@ -11,35 +11,13 @@ export const jobScoreWorker = new Worker(
       return { skipped: true, reason: "Missing jobId" };
     }
 
-    const targetJob = await prisma.job.findUnique({
-      where: { id: jobId },
-      include: { skills: true }
-    });
+    const analyzedJob = await analyzeJob(jobId);
 
-    if (!targetJob) {
-      return { skipped: true, reason: "Job not found" };
-    }
-
-    const firstUser = await prisma.user.findFirst({
-      include: { userSkills: true }
-    });
-
-    const userSkills = new Set(firstUser?.userSkills.map((skill) => skill.name.toLowerCase()) ?? []);
-    const matchedSkills = targetJob.skills.filter((skill) => userSkills.has(skill.name.toLowerCase()));
-    const score = targetJob.skills.length === 0 ? 50 : Math.round((matchedSkills.length / targetJob.skills.length) * 100);
-
-    await prisma.job.update({
-      where: { id: jobId },
-      data: {
-        fitScore: score,
-        scoreReason:
-          targetJob.skills.length === 0
-            ? "No explicit skills were provided, so Clara assigned a neutral initial score."
-            : `Matched ${matchedSkills.length} of ${targetJob.skills.length} listed skills.`
-      }
-    });
-
-    return { jobId, score };
+    return {
+      jobId,
+      score: analyzedJob.fitScore,
+      mode: analyzedJob.aiPayload && typeof analyzedJob.aiPayload === "object" && "mode" in analyzedJob.aiPayload ? analyzedJob.aiPayload.mode : "unknown"
+    };
   },
   { connection: redisConnectionOptions }
 );
